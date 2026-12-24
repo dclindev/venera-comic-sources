@@ -1,6 +1,16 @@
 # VeneraNext 漫画源仓库
 
-用于长期维护多个 VeneraNext 漫画源，并通过 GitHub 以“源仓库”形式分发的模板化工作区。
+用于长期维护并分发多个 VeneraNext 漫画源。
+
+## 订阅链接
+
+在 VeneraNext 的“漫画源 / 添加来源”中填写：
+
+```text
+https://raw.githubusercontent.com/dclindev/venera-comic-sources/main/index.json
+```
+
+应用会按 `index.json` 下载 `fileName` 对应的脚本。源内 `url` 留空，统一由本仓库的索引分发和更新。
 
 ## 当前收录
 
@@ -15,22 +25,6 @@
 GoDa漫画源的现行域名、接口、图片解码与排障说明见 [docs/godamh.md](docs/godamh.md)。
 禁漫天堂源的线路、图片解码、账号操作和验证范围见 [docs/jm.md](docs/jm.md)。
 再漫画源的维护记录、分类 ID 更新和已知限制见 [docs/zaimanhua.md](docs/zaimanhua.md)。
-
-## 在 VeneraNext 中安装
-
-把仓库推送到 GitHub 后，在 VeneraNext 的“漫画源 / 添加来源”里填写仓库索引地址：
-
-```text
-https://raw.githubusercontent.com/<GitHub用户名>/<仓库名>/main/index.json
-```
-
-或启用 GitHub Pages 后使用：
-
-```text
-https://<GitHub用户名>.github.io/<仓库名>/index.json
-```
-
-应用会按 `index.json` 下载 `fileName` 对应的脚本。源内的 `url` 留空即可，仓库列表就是分发和更新入口。
 
 ## 工作区结构
 
@@ -68,16 +62,9 @@ npm run check         # 提交前检查：元数据、索引同步、node --chec
 
 新增一个源或发布更新版本的完整步骤见 [docs/ADDING_A_SOURCE.md](docs/ADDING_A_SOURCE.md)。
 
-## 发布到 GitHub
+## 更新与发布
 
-仓库已在本地初始化为 Git 仓库并完成首次提交。创建好远程空仓库后执行（把地址换成你自己的）：
-
-```bash
-git remote add origin https://github.com/<GitHub用户名>/<仓库名>.git
-git push -u origin main
-```
-
-推送后 GitHub Actions 会自动跑 `npm run check`。之后每次更新：
+推送到 `main` 后，GitHub Actions 会自动运行 `npm run check`。发布一次更新：
 
 1. 修改 `sources/<key>.js` 并递增 `version`（`key` 不变）；
 2. `npm run build:index`；
@@ -88,5 +75,5 @@ git push -u origin main
 
 - 修改脚本后一定要让 `index.json` 的 `version` 与脚本内 `version` 一致，否则应用不会把它当新版本或会校验失败。
 - 不要改已发布源的 `key`；一个仓库中同一 `key` 不要出现两份。
-- 本地单文件导入（`url` 为空）时点“更新”会提示需要 HTTP URL，这是正常的；从上面的在线仓库地址安装时则通过仓库索引更新。
+- 本地单文件导入（`url` 为空）时点“更新”会提示需要 HTTP URL，这是正常的；使用上面的订阅链接安装时则通过仓库索引更新。
 - 如果日志同时出现旧的 `baozi.js` 与新的 `baozimh.js`，请断开/卸载旧源，避免两个源同时请求造成混乱和重复占用网络。

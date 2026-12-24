@@ -1,0 +1,14 @@
+{
+  "name": "venera-comic-sources",
+  "version": "1.0.0",
+  "private": true,
+  "description": "VeneraNext 漫画源仓库（多源维护与 GitHub 分发）",
+  "type": "module",
+  "scripts": {
+    "build:index": "node tools/sync-index.mjs",
+    "check": "node tools/check.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

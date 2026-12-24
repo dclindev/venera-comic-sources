@@ -5,5 +5,26 @@
     "version": "1.0.1",
     "fileName": "sources/baozimh.js",
     "description": "包子漫画：搜索、分类、首页推荐、完整章节目录与章节图片，自动切换可用镜像。"
+  },
+  {
+    "name": "GoDa漫画",
+    "key": "godamh",
+    "version": "1.0.0",
+    "fileName": "sources/godamh.js",
+    "description": "GoDa漫画：搜索、分类与热门标签、最新/热门榜单、完整章节目录与章节图片，支持账号登录和收藏。"
+  },
+  {
+    "name": "禁漫天堂",
+    "key": "jm",
+    "version": "1.5.0",
+    "fileName": "sources/jm.js",
+    "description": "禁漫天堂：搜索、探索、分类、排行榜、完整章节目录与章节图片，支持线路与图片分流、账号收藏、评论和每日签到。"
+  },
+  {
+    "name": "再漫画",
+    "key": "zaimanhua",
+    "version": "1.0.3",
+    "fileName": "sources/zaimanhua.js",
+    "description": "再漫画：搜索、分类、排行榜、收藏、评论与章节图片，支持账号登录和每日签到。"
   }
 ]

@@ -7,8 +7,14 @@
 | key | 名称 | 版本 | 说明 | 文件 |
 |---|---|---|---|---|
 | `baozimh` | 包子漫画 | `1.0.1` | 搜索、分类、首页推荐、完整目录、章节图片；镜像自动切换 | [sources/baozimh.js](sources/baozimh.js) |
+| `godamh` | GoDa漫画 | `1.0.0` | 搜索、分类、热门标签、最新/热门榜单、完整目录、章节图片、账号收藏；入口自动切换 | [sources/godamh.js](sources/godamh.js) |
+| `jm` | 禁漫天堂 | `1.5.0` | 搜索、探索、分类、排行榜、完整目录、章节图片、账号收藏、评论、签到；线路与图片分流自动兜底（需 VeneraNext 1.20.0+） | [sources/jm.js](sources/jm.js) |
+| `zaimanhua` | 再漫画 | `1.0.3` | 搜索、分类、排行榜、收藏、评论、章节图片、签到 | [sources/zaimanhua.js](sources/zaimanhua.js) |
 
 包子漫画源的详细维护记录、已知限制和排障方法见 [docs/baozimh.md](docs/baozimh.md)。
+GoDa漫画源的现行域名、接口、图片解码与排障说明见 [docs/godamh.md](docs/godamh.md)。
+禁漫天堂源的线路、图片解码、账号操作和验证范围见 [docs/jm.md](docs/jm.md)。
+再漫画源的维护记录、分类 ID 更新和已知限制见 [docs/zaimanhua.md](docs/zaimanhua.md)。
 
 ## 在 VeneraNext 中安装
 
@@ -31,7 +37,10 @@ https://<GitHub用户名>.github.io/<仓库名>/index.json
 ```text
 .
 ├─ sources/                 真正的源脚本；一个源一个 .js
-│  └─ baozimh.js
+│  ├─ baozimh.js
+│  ├─ godamh.js
+│  ├─ jm.js
+│  └─ zaimanhua.js
 ├─ index.json               VeneraNext 读取的仓库索引（由工具生成，不要手改）
 ├─ catalog-meta.json        index.json 中 description 的文案（按 key）
 ├─ tools/
@@ -39,7 +48,10 @@ https://<GitHub用户名>.github.io/<仓库名>/index.json
 │  └─ check.mjs             入口检查：元数据 + 索引同步 + JS 语法
 ├─ docs/
 │  ├─ ADDING_A_SOURCE.md    新增/更新漫画源的步骤和约定
-│  └─ baozimh.md            包子漫画源的历史问题、排障和维护记录
+│  ├─ baozimh.md            包子漫画源的历史问题、排障和维护记录
+│  ├─ godamh.md             GoDa漫画源的接口、镜像与维护记录
+│  ├─ jm.md                 禁漫天堂源的优化记录、验证范围和排障
+│  └─ zaimanhua.md          再漫画源的优化记录与维护说明
 ├─ .github/workflows/       推送后自动运行检查
 ├─ package.json
 └─ README.md

@@ -8,8 +8,8 @@
 |---|---|---|---|---|
 | `baozimh` | 包子漫画 | `1.0.1` | 搜索、分类、首页推荐、完整目录、章节图片；镜像自动切换 | [sources/baozimh.js](sources/baozimh.js) |
 | `godamh` | GoDa漫画 | `1.0.0` | 搜索、分类、热门标签、最新/热门榜单、完整目录、章节图片、账号收藏；入口自动切换 | [sources/godamh.js](sources/godamh.js) |
-| `jm` | 禁漫天堂 | `1.5.0` | 搜索、探索、分类、排行榜、完整目录、章节图片、账号收藏、评论、签到；线路与图片分流自动兜底（需 VeneraNext 1.20.0+） | [sources/jm.js](sources/jm.js) |
-| `zaimanhua` | 再漫画 | `1.0.3` | 搜索、分类、排行榜、收藏、评论、章节图片、签到 | [sources/zaimanhua.js](sources/zaimanhua.js) |
+| `jm` | 禁漫天堂 | `1.0.0` | 搜索、探索、分类、排行榜、完整目录、章节图片、账号收藏、评论、签到；线路与图片分流自动兜底（需 VeneraNext 1.20.0+） | [sources/jm.js](sources/jm.js) |
+| `zaimanhua` | 再漫画 | `1.0.0` | 搜索、分类、排行榜、收藏、评论、章节图片、签到 | [sources/zaimanhua.js](sources/zaimanhua.js) |
 
 包子漫画源的详细维护记录、已知限制和排障方法见 [docs/baozimh.md](docs/baozimh.md)。
 GoDa漫画源的现行域名、接口、图片解码与排障说明见 [docs/godamh.md](docs/godamh.md)。

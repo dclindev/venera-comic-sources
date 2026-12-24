@@ -1,7 +1,7 @@
 class JM extends ComicSource {
     name = "禁漫天堂";
     key = "jm";
-    version = "1.5.0";
+    version = "1.0.0";
     // 有序章节目录数组需要 VeneraNext 1.20.0+
     minAppVersion = "1.20.0";
     url = "";

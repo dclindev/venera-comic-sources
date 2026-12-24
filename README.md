@@ -4,10 +4,18 @@
 
 ## 订阅链接
 
-在 VeneraNext 的“漫画源 / 添加来源”中填写：
+在 VeneraNext 的“漫画源 / 添加来源”中填写以下任一地址：
+
+**GitHub 原始地址**
 
 ```text
 https://raw.githubusercontent.com/dclindev/venera-comic-sources/main/index.json
+```
+
+**jsDelivr 加速地址**
+
+```text
+https://cdn.jsdelivr.net/gh/dclindev/venera-comic-sources@main/index.json
 ```
 
 应用会按 `index.json` 下载 `fileName` 对应的脚本。源内 `url` 留空，统一由本仓库的索引分发和更新。

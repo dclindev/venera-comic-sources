@@ -21,6 +21,20 @@
     "description": "禁漫天堂：搜索、探索、分类、排行榜、完整章节目录与章节图片，支持线路与图片分流、账号收藏、评论和每日签到。"
   },
   {
+    "name": "漫画号",
+    "key": "manhuahao",
+    "version": "1.0.0",
+    "fileName": "sources/manhuahao.js",
+    "description": "漫画号：搜索、首页推荐、最近更新、多个排行榜、题材与地区/进度/排序筛选、完整章节目录与章节图片。"
+  },
+  {
+    "name": "vomic漫",
+    "key": "vomicmh",
+    "version": "1.0.0",
+    "fileName": "sources/vomicmh.js",
+    "description": "vomic漫：搜索、分类、最新/人气探索、多个排行榜、完整章节目录与章节图片，支持账号登录和收藏（章节图片需登录后阅读）。"
+  },
+  {
     "name": "再漫画",
     "key": "zaimanhua",
     "version": "1.0.0",

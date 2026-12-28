@@ -25,15 +25,19 @@ https://cdn.jsdelivr.net/gh/dclindev/venera-comic-sources@main/index.json
 | key | 名称 | 版本 | 说明 | 文件 |
 |---|---|---|---|---|
 | `baozimh` | 包子漫画 | `1.0.1` | 搜索、分类、首页推荐、完整目录、章节图片；镜像自动切换 | [sources/baozimh.js](sources/baozimh.js) |
+| `comemh8` | 来漫画 | `1.0.0` | 搜索、首页推荐、最新更新、排行榜、12 个题材与 A–Z 索引、完整目录、章节图片；图床失败自动切换（需 VeneraNext 1.20.0+） | [sources/comemh8.js](sources/comemh8.js) |
 | `godamh` | GoDa漫画 | `1.0.0` | 搜索、分类、热门标签、最新/热门榜单、完整目录、章节图片、账号收藏；入口自动切换 | [sources/godamh.js](sources/godamh.js) |
 | `jm` | 禁漫天堂 | `1.0.0` | 搜索、探索、分类、排行榜、完整目录、章节图片、账号收藏、评论、签到；线路与图片分流自动兜底（需 VeneraNext 1.20.0+） | [sources/jm.js](sources/jm.js) |
+| `longjm` | 龙禁漫 | `1.0.0` | 搜索、首页推荐、最新/新书/推荐、热搜与四个排行榜、分类/进度/排序筛选、完整目录、章节图片；连接失败自动切换备用域名 | [sources/longjm.js](sources/longjm.js) |
 | `manhuahao` | 漫画号 | `1.0.0` | 搜索、首页推荐、最近更新、五个排行榜、题材与组合筛选、完整目录、章节图片（需 VeneraNext 1.20.0+） | [sources/manhuahao.js](sources/manhuahao.js) |
 | `vomicmh` | vomic漫 | `1.0.0` | 搜索、分类、最新/人气探索、多个排行榜、完整目录、账号收藏；章节图片需登录后阅读 | [sources/vomicmh.js](sources/vomicmh.js) |
 | `zaimanhua` | 再漫画 | `1.0.0` | 搜索、分类、排行榜、收藏、评论、章节图片、签到 | [sources/zaimanhua.js](sources/zaimanhua.js) |
 
 包子漫画源的详细维护记录、已知限制和排障方法见 [docs/baozimh.md](docs/baozimh.md)。
+来漫画源的网页结构、章节图片解码、图床规则与验证范围见 [docs/comemh8.md](docs/comemh8.md)。
 GoDa漫画源的现行域名、接口、图片解码与排障说明见 [docs/godamh.md](docs/godamh.md)。
 禁漫天堂源的线路、图片解码、账号操作和验证范围见 [docs/jm.md](docs/jm.md)。
+龙禁漫源的页面结构、搜索与分类参数、线路切换和验证范围见 [docs/longjm.md](docs/longjm.md)。
 漫画号源的网页结构、章节参数解密、图片选择规则和已知限制见 [docs/manhuahao.md](docs/manhuahao.md)。
 vomic漫源的接口、登录阅读限制、章节读取与验证范围见 [docs/vomicmh.md](docs/vomicmh.md)。
 再漫画源的维护记录、分类 ID 更新和已知限制见 [docs/zaimanhua.md](docs/zaimanhua.md)。
@@ -44,8 +48,10 @@ vomic漫源的接口、登录阅读限制、章节读取与验证范围见 [docs
 .
 ├─ sources/                 真正的源脚本；一个源一个 .js
 │  ├─ baozimh.js
+│  ├─ comemh8.js
 │  ├─ godamh.js
 │  ├─ jm.js
+│  ├─ longjm.js
 │  ├─ manhuahao.js
 │  ├─ vomicmh.js
 │  └─ zaimanhua.js
@@ -57,8 +63,10 @@ vomic漫源的接口、登录阅读限制、章节读取与验证范围见 [docs
 ├─ docs/
 │  ├─ ADDING_A_SOURCE.md    新增/更新漫画源的步骤和约定
 │  ├─ baozimh.md            包子漫画源的历史问题、排障和维护记录
+│  ├─ comemh8.md            来漫画源的网页结构、章节解码、图床规则与验证范围
 │  ├─ godamh.md             GoDa漫画源的接口、镜像与维护记录
 │  ├─ jm.md                 禁漫天堂源的优化记录、验证范围和排障
+│  ├─ longjm.md             龙禁漫源的网页结构、线路切换与验证范围
 │  ├─ manhuahao.md           漫画号源的网页结构、章节解密与维护说明
 │  ├─ vomicmh.md            vomic漫源的接口、登录阅读与验证记录
 │  └─ zaimanhua.md          再漫画源的优化记录与维护说明

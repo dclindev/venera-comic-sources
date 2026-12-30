@@ -30,15 +30,6 @@ https://cdn.jsdelivr.net/gh/dclindev/venera-comic-sources@main/index.json
 | `vomicmh` | vomic漫 | `1.1.0` | 搜索、分类、最新/人气探索、多个排行榜、完整目录、账号收藏；按 App 1.3.0 请求头与参数签名读取登录后章节（含原画/高清） | [sources/vomicmh.js](sources/vomicmh.js) |
 | `zaimanhua` | 再漫画 | `1.0.0` | 搜索、分类、排行榜、收藏、评论、章节图片、签到 | [sources/zaimanhua.js](sources/zaimanhua.js) |
 
-包子漫画源的详细维护记录、已知限制和排障方法见 [docs/baozimh.md](docs/baozimh.md)。
-来漫画源的网页结构、章节图片解码、图床规则与验证范围见 [docs/comemh8.md](docs/comemh8.md)。
-GoDa漫画源的现行域名、接口、图片解码与排障说明见 [docs/godamh.md](docs/godamh.md)。
-禁漫天堂源的线路、图片解码、账号操作和验证范围见 [docs/jm.md](docs/jm.md)。
-龙禁漫源的页面结构、搜索与分类参数、线路切换和验证范围见 [docs/longjm.md](docs/longjm.md)。
-漫画号源的网页结构、章节参数解密、图片选择规则和已知限制见 [docs/manhuahao.md](docs/manhuahao.md)。
-漫画库源的接口、完整章节目录读取、分类筛选、图片恢复线路与验证范围见 [docs/manhuaku.md](docs/manhuaku.md)。
-vomic漫源的接口、登录阅读限制、章节读取与验证范围见 [docs/vomicmh.md](docs/vomicmh.md)。
-再漫画源的维护记录、分类 ID 更新和已知限制见 [docs/zaimanhua.md](docs/zaimanhua.md)。
 
 ## 工作区结构
 

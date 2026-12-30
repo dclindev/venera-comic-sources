@@ -27,7 +27,7 @@ https://cdn.jsdelivr.net/gh/dclindev/venera-comic-sources@main/index.json
 | `longjm` | 龙禁漫 | `1.0.0` | 搜索、首页推荐、最新/新书/推荐、热搜与四个排行榜、分类/进度/排序筛选、完整目录、章节图片；连接失败自动切换备用域名 | [sources/longjm.js](sources/longjm.js) |
 | `manhuahao` | 漫画号 | `1.0.0` | 搜索、首页推荐、最近更新、五个排行榜、题材与组合筛选、完整目录、章节图片（需 VeneraNext 1.20.0+） | [sources/manhuahao.js](sources/manhuahao.js) |
 | `manhuaku` | 漫画库 | `1.0.0` | 搜索、首页推荐、最近更新、人气/新作/收藏榜、地区/题材/进度分类、完整目录、章节图片与备用图片线路（需 VeneraNext 1.20.0+） | [sources/manhuaku.js](sources/manhuaku.js) |
-| `vomicmh` | vomic漫 | `1.0.0` | 搜索、分类、最新/人气探索、多个排行榜、完整目录、账号收藏；章节图片需登录后阅读 | [sources/vomicmh.js](sources/vomicmh.js) |
+| `vomicmh` | vomic漫 | `1.1.0` | 搜索、分类、最新/人气探索、多个排行榜、完整目录、账号收藏；按 App 1.3.0 请求头与参数签名读取登录后章节（含原画/高清） | [sources/vomicmh.js](sources/vomicmh.js) |
 | `zaimanhua` | 再漫画 | `1.0.0` | 搜索、分类、排行榜、收藏、评论、章节图片、签到 | [sources/zaimanhua.js](sources/zaimanhua.js) |
 
 包子漫画源的详细维护记录、已知限制和排障方法见 [docs/baozimh.md](docs/baozimh.md)。

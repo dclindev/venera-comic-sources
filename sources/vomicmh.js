@@ -9,6 +9,11 @@ const VOMIC_PAGE_SIZE = 18;
 const VOMIC_SEARCH_PAGE_SIZE = 20;
 const VOMIC_UA =
   "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36";
+// 以下 App 请求头与签名参数还原自官方 vomic漫 1.3.0（versionCode 21）的 libapp.so。
+const VOMIC_APP_VERSION = "1.3.0";
+const VOMIC_APP_PLATFORM = "android";
+const VOMIC_APP_UA = "Dart/3.13 (dart:io)";
+const VOMIC_SIGN_SALT = "hhhasda";
 
 // 2026-12-27 通过公开的 /pics/c/getCatList 核对。
 const VOMIC_CATEGORIES = [
@@ -204,10 +209,146 @@ function vomicParseJsonAt(text, start) {
   return null;
 }
 
+function vomicUtf8Bytes(value) {
+  const text = vomicString(value);
+  const bytes = [];
+  for (let i = 0; i < text.length; i++) {
+    let code = text.charCodeAt(i);
+    if (code >= 0xd800 && code <= 0xdbff && i + 1 < text.length) {
+      const next = text.charCodeAt(i + 1);
+      if (next >= 0xdc00 && next <= 0xdfff) {
+        code = 0x10000 + ((code - 0xd800) << 10) + (next - 0xdc00);
+        i += 1;
+      }
+    }
+    if (code < 0x80) {
+      bytes.push(code);
+    } else if (code < 0x800) {
+      bytes.push(0xc0 | (code >> 6), 0x80 | (code & 0x3f));
+    } else if (code < 0x10000) {
+      bytes.push(
+        0xe0 | (code >> 12),
+        0x80 | ((code >> 6) & 0x3f),
+        0x80 | (code & 0x3f),
+      );
+    } else {
+      bytes.push(
+        0xf0 | (code >> 18),
+        0x80 | ((code >> 12) & 0x3f),
+        0x80 | ((code >> 6) & 0x3f),
+        0x80 | (code & 0x3f),
+      );
+    }
+  }
+  return bytes;
+}
+
+function vomicBase64Encode(bytes) {
+  const alphabet =
+    "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+  let result = "";
+  for (let i = 0; i < bytes.length; i += 3) {
+    const first = bytes[i];
+    const hasSecond = i + 1 < bytes.length;
+    const hasThird = i + 2 < bytes.length;
+    const second = hasSecond ? bytes[i + 1] : 0;
+    const third = hasThird ? bytes[i + 2] : 0;
+    const value = (first << 16) | (second << 8) | third;
+    result += alphabet.charAt((value >> 18) & 63);
+    result += alphabet.charAt((value >> 12) & 63);
+    result += hasSecond ? alphabet.charAt((value >> 6) & 63) : "=";
+    result += hasThird ? alphabet.charAt(value & 63) : "=";
+  }
+  return result;
+}
+
+function vomicRotateLeft32(value, bits) {
+  return ((value << bits) | (value >>> (32 - bits))) >>> 0;
+}
+
+// ParamUtil.getS：先以盐值初始化状态，再混入参数串，最后做一次收尾混淆；
+// 结果是无符号 32 位整数的 8 位小写十六进制表示。
+function vomicSignHash(text, timeText) {
+  const saltBytes = vomicUtf8Bytes(VOMIC_SIGN_SALT);
+  let hash = 0x9e3779b9;
+  for (const byte of saltBytes) {
+    hash = vomicRotateLeft32((hash ^ byte) >>> 0, 7);
+  }
+  const bytes = vomicUtf8Bytes(
+    vomicString(text) + vomicString(timeText) + VOMIC_SIGN_SALT,
+  );
+  for (let i = 0; i < bytes.length; i++) {
+    let mixed = vomicRotateLeft32((hash ^ bytes[i]) >>> 0, 5);
+    const saltByte = saltBytes[i % saltBytes.length];
+    const delta = (i & 1) === 0 ? (saltByte << 3) >>> 0 : saltByte >>> 1;
+    hash = (mixed ^ delta) >>> 0;
+  }
+  for (const byte of saltBytes) {
+    hash = vomicRotateLeft32((hash ^ ((byte << 4) >>> 0)) >>> 0, 9);
+  }
+  return (hash >>> 0).toString(16).padStart(8, "0");
+}
+
+function vomicParamValue(value) {
+  if (value == null) return "";
+  if (typeof value === "object") {
+    try {
+      return JSON.stringify(value);
+    } catch (error) {
+      return String(value);
+    }
+  }
+  return String(value);
+}
+
+// 与 App 的 ParamUtil.getAllParamsSorted / getSortedParamString 对齐：
+// query 先合并、data 覆盖同名键，再按 key 排序并拼接为 k=v&k=v。
+function vomicSortedParamString(query, data) {
+  const merged = {};
+  for (const source of [query, data]) {
+    if (!source || typeof source !== "object" || Array.isArray(source)) {
+      continue;
+    }
+    for (const key of Object.keys(source)) {
+      merged[key] = source[key];
+    }
+  }
+  const keys = Object.keys(merged).sort();
+  return keys.map((key) => key + "=" + vomicParamValue(merged[key])).join("&");
+}
+
+function vomicParseQueryString(query) {
+  const result = {};
+  if (!query) return result;
+  for (const pair of vomicString(query).split("&")) {
+    if (!pair) continue;
+    const index = pair.indexOf("=");
+    const rawKey = index >= 0 ? pair.slice(0, index) : pair;
+    const rawValue = index >= 0 ? pair.slice(index + 1) : "";
+    let key = rawKey;
+    let value = rawValue;
+    try {
+      key = decodeURIComponent(rawKey.replace(/\+/g, " "));
+      value = decodeURIComponent(rawValue.replace(/\+/g, " "));
+    } catch (error) {
+      // 保留原始片段，避免一个异常编码破坏整个请求。
+    }
+    result[key] = value;
+  }
+  return result;
+}
+
+function vomicBuildSignature(query, data, timestamp) {
+  const timeText = vomicString(timestamp);
+  const raw = timeText + vomicSortedParamString(query, data) + VOMIC_SIGN_SALT;
+  const encoded = vomicBase64Encode(vomicUtf8Bytes(raw));
+  return vomicSignHash(encoded, timeText);
+}
+
 class VomicmhSource extends ComicSource {
   name = "vomic漫";
   key = "vomicmh";
-  version = "1.0.0";
+  version = "1.1.0";
   // 有序分组章节目录使用数组表达，依赖 VeneraNext 1.20.0+。
   minAppVersion = "1.20.0";
   url = "";
@@ -220,20 +361,34 @@ class VomicmhSource extends ComicSource {
   _headers(extra) {
     return Object.assign(
       {
-        "User-Agent": VOMIC_UA,
+        "User-Agent": VOMIC_APP_UA,
         Accept: "application/json, text/plain, */*",
-        "Accept-Language": "zh-CN,zh;q=0.9",
-        Origin: VOMIC_WEB,
-        Referer: VOMIC_WEB + "/",
       },
       extra || {},
     );
   }
 
   _webHeaders() {
-    return this._headers({
+    return {
+      "User-Agent": VOMIC_UA,
       Accept: "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
-    });
+      "Accept-Language": "zh-CN,zh;q=0.9",
+      Referer: VOMIC_WEB + "/",
+    };
+  }
+
+  _signedHeaders(query, data) {
+    const timestamp = Math.floor(Date.now() / 1000);
+    return {
+      store: "normal",
+      version: VOMIC_APP_VERSION,
+      auditPlatform: "default",
+      platform: VOMIC_APP_PLATFORM,
+      name: "pics",
+      "hide-content": "0",
+      t: String(timestamp),
+      s: vomicBuildSignature(query, data, timestamp),
+    };
   }
 
   _absoluteUrl(value) {
@@ -373,24 +528,44 @@ class VomicmhSource extends ComicSource {
     options = options || {};
     const method = options.method || "GET";
     const headers = this._headers(options.headers);
-    let body = null;
-    if (options.auth) {
-      if (!this.token) throw new Error("请先登录 vomic漫账号");
-      headers.Authorization = "Bearer " + this.token;
+    if (options.auth && !this.token) {
+      throw new Error("请先登录 vomic漫账号");
     }
+    const withAuth = Boolean(this.token) && options.auth !== false;
+    if (withAuth) headers.Authorization = "Bearer " + this.token;
+
+    let body = null;
+    let bodyData = null;
     if (options.body != null) {
       headers["Content-Type"] = "application/json;charset=utf-8";
-      body =
-        typeof options.body === "string"
-          ? options.body
-          : JSON.stringify(options.body);
+      if (typeof options.body === "string") {
+        body = options.body;
+        try {
+          const parsed = JSON.parse(body);
+          if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+            bodyData = parsed;
+          }
+        } catch (error) {
+          // 非 JSON 请求体不参与当前 App 的参数签名。
+        }
+      } else {
+        bodyData = options.body;
+        body = JSON.stringify(options.body);
+      }
     }
+
+    const queryIndex = path.indexOf("?");
+    const query = vomicParseQueryString(
+      queryIndex >= 0 ? path.slice(queryIndex + 1) : "",
+    );
+    Object.assign(headers, this._signedHeaders(query, bodyData));
+
     const url = /^https?:\/\//i.test(path) ? path : VOMIC_API + path;
     const response =
       method === "POST"
         ? await Network.post(url, headers, body)
         : await Network.get(url, headers);
-    const error = this._apiError(response, Boolean(options.auth));
+    const error = this._apiError(response, withAuth);
     if (error) throw error;
     return JSON.parse(vomicString(response.body).replace(/^\uFEFF/, ""));
   }
@@ -631,14 +806,17 @@ class VomicmhSource extends ComicSource {
     };
   }
 
-  _chapterQuery(comicId, epId) {
-    const comic = encodeURIComponent(vomicString(comicId));
+  _chapterQuery(epId) {
     const chapter = encodeURIComponent(vomicString(epId));
-    // 兼容网页端与移动端对同一章节接口使用过的参数命名。
-    return (
-      `car_id=${comic}&mid=${comic}&id=${chapter}` +
-      `&chapter_id=${chapter}&chapterId=${chapter}&cid=${chapter}`
-    );
+    let clarity = "gq";
+    try {
+      const saved = this.loadSetting("clarity");
+      if (saved === "gq" || saved === "yh") clarity = saved;
+    } catch (error) {
+      // 使用 1.3.0 App 的默认清晰度。
+    }
+    // 官方 App 实际发送的参数只有 c_id（章节 ID）和 clarity。
+    return `c_id=${chapter}&clarity=${clarity}`;
   }
 
   async _loadChapterFromSite(comicId, epId) {
@@ -670,30 +848,20 @@ class VomicmhSource extends ComicSource {
       if (!email) throw new Error("请输入邮箱或手机号");
       if (!pass) throw new Error("请输入密码");
       try {
-        const loginHeaders = this._headers({
-          "Content-Type": "application/json;charset=utf-8",
+        const json = await this._api(VOMIC_LOGIN, {
+          method: "POST",
+          auth: false,
+          body: { email, password: pass },
         });
-        const response = await Network.post(
-          VOMIC_LOGIN,
-          loginHeaders,
-          JSON.stringify({ email, password: pass }),
-        );
-        let error = this._apiError(response, false);
-        if (error) throw error;
-        const json = JSON.parse(
-          vomicString(response.body).replace(/^\uFEFF/, ""),
-        );
         const token = vomicString(
           json.token || (json.data && json.data.token),
         ).trim();
         if (!token) throw new Error("登录响应中没有 token");
 
-        const meResponse = await Network.get(
-          VOMIC_ME,
-          this._headers({ Authorization: "Bearer " + token }),
-        );
-        error = this._apiError(meResponse, false);
-        if (error) throw error;
+        await this._api(VOMIC_ME, {
+          auth: false,
+          headers: { Authorization: "Bearer " + token },
+        });
 
         this.token = token;
         this._cookieSynced = false;
@@ -1005,7 +1173,7 @@ class VomicmhSource extends ComicSource {
       let firstError = null;
       try {
         const json = await this._api(
-          "getChapterInfo?" + this._chapterQuery(comic, chapter),
+          "getChapterInfo?" + this._chapterQuery(chapter),
           { auth: true },
         );
         let data = json && json.data;
@@ -1036,6 +1204,18 @@ class VomicmhSource extends ComicSource {
             : "章节页读取失败";
         throw new Error(secondMessage + "（" + firstMessage + "）");
       }
+    },
+  };
+
+  settings = {
+    clarity: {
+      title: "章节画质",
+      type: "select",
+      options: [
+        { value: "gq", text: "高清" },
+        { value: "yh", text: "原画" },
+      ],
+      default: "gq",
     },
   };
 }

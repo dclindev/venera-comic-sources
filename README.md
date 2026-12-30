@@ -10,10 +10,7 @@
 # GitHub raw（改了立刻生效）
 https://raw.githubusercontent.com/dclindev/venera-comic-sources/main/index.json
 
-# GitHub Pages（走 CDN，国内更稳）
-https://dclindev.github.io/venera-comic-sources/index.json
-
-# jsDelivr（CDN 加速）
+# jsDelivr（CDN 加速,与官方链接有几h延迟）
 https://cdn.jsdelivr.net/gh/dclindev/venera-comic-sources@main/index.json
 ```
 

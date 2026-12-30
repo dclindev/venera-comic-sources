@@ -30,6 +30,7 @@ https://cdn.jsdelivr.net/gh/dclindev/venera-comic-sources@main/index.json
 | `jm` | 禁漫天堂 | `1.0.0` | 搜索、探索、分类、排行榜、完整目录、章节图片、账号收藏、评论、签到；线路与图片分流自动兜底（需 VeneraNext 1.20.0+） | [sources/jm.js](sources/jm.js) |
 | `longjm` | 龙禁漫 | `1.0.0` | 搜索、首页推荐、最新/新书/推荐、热搜与四个排行榜、分类/进度/排序筛选、完整目录、章节图片；连接失败自动切换备用域名 | [sources/longjm.js](sources/longjm.js) |
 | `manhuahao` | 漫画号 | `1.0.0` | 搜索、首页推荐、最近更新、五个排行榜、题材与组合筛选、完整目录、章节图片（需 VeneraNext 1.20.0+） | [sources/manhuahao.js](sources/manhuahao.js) |
+| `manhuaku` | 漫画库 | `1.0.0` | 搜索、首页推荐、最近更新、人气/新作/收藏榜、地区/题材/进度分类、完整目录、章节图片与备用图片线路（需 VeneraNext 1.20.0+） | [sources/manhuaku.js](sources/manhuaku.js) |
 | `vomicmh` | vomic漫 | `1.0.0` | 搜索、分类、最新/人气探索、多个排行榜、完整目录、账号收藏；章节图片需登录后阅读 | [sources/vomicmh.js](sources/vomicmh.js) |
 | `zaimanhua` | 再漫画 | `1.0.0` | 搜索、分类、排行榜、收藏、评论、章节图片、签到 | [sources/zaimanhua.js](sources/zaimanhua.js) |
 
@@ -39,6 +40,7 @@ GoDa漫画源的现行域名、接口、图片解码与排障说明见 [docs/god
 禁漫天堂源的线路、图片解码、账号操作和验证范围见 [docs/jm.md](docs/jm.md)。
 龙禁漫源的页面结构、搜索与分类参数、线路切换和验证范围见 [docs/longjm.md](docs/longjm.md)。
 漫画号源的网页结构、章节参数解密、图片选择规则和已知限制见 [docs/manhuahao.md](docs/manhuahao.md)。
+漫画库源的接口、完整章节目录读取、分类筛选、图片恢复线路与验证范围见 [docs/manhuaku.md](docs/manhuaku.md)。
 vomic漫源的接口、登录阅读限制、章节读取与验证范围见 [docs/vomicmh.md](docs/vomicmh.md)。
 再漫画源的维护记录、分类 ID 更新和已知限制见 [docs/zaimanhua.md](docs/zaimanhua.md)。
 
@@ -53,6 +55,7 @@ vomic漫源的接口、登录阅读限制、章节读取与验证范围见 [docs
 │  ├─ jm.js
 │  ├─ longjm.js
 │  ├─ manhuahao.js
+│  ├─ manhuaku.js
 │  ├─ vomicmh.js
 │  └─ zaimanhua.js
 ├─ index.json               VeneraNext 读取的仓库索引（由工具生成，不要手改）
@@ -68,6 +71,7 @@ vomic漫源的接口、登录阅读限制、章节读取与验证范围见 [docs
 │  ├─ jm.md                 禁漫天堂源的优化记录、验证范围和排障
 │  ├─ longjm.md             龙禁漫源的网页结构、线路切换与验证范围
 │  ├─ manhuahao.md           漫画号源的网页结构、章节解密与维护说明
+│  ├─ manhuaku.md            漫画库源的接口、分类、完整目录与图片恢复说明
 │  ├─ vomicmh.md            vomic漫源的接口、登录阅读与验证记录
 │  └─ zaimanhua.md          再漫画源的优化记录与维护说明
 ├─ .github/workflows/       推送后自动运行检查

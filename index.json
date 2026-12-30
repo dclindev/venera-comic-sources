@@ -42,6 +42,13 @@
     "description": "漫画号：搜索、首页推荐、最近更新、多个排行榜、题材与地区/进度/排序筛选、完整章节目录与章节图片。"
   },
   {
+    "name": "漫画库",
+    "key": "manhuaku",
+    "version": "1.0.0",
+    "fileName": "sources/manhuaku.js",
+    "description": "漫画库：搜索、首页推荐、最近更新、人气/新作/收藏排行榜、地区/题材/进度分类、完整章节目录与章节图片，图片失败自动切换备用线路。"
+  },
+  {
     "name": "vomic漫",
     "key": "vomicmh",
     "version": "1.0.0",

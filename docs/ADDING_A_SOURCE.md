@@ -25,7 +25,7 @@ index.json          给 VeneraNext 仓库订阅使用的列表（自动生成，
 
 2. 在 `catalog-meta.json` 加一条：`"my_new_source": { "description": "一句话说明" }`。
 3. 运行 `npm run build:index`，生成/更新 `index.json`。
-4. 运行 `npm run check`，确认元数据、版本、语法都通过。
+4. 运行 `npm run check`，确认元数据、版本、语法和离线回归都通过。
 5. 在 VeneraNext 里单文件导入并实际跑一遍：搜索 → 详情 → 目录 → 图片。
 6. 提交并推送。
 

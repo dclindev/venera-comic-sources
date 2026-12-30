@@ -20,7 +20,7 @@ https://cdn.jsdelivr.net/gh/dclindev/venera-comic-sources@main/index.json
 
 | key | 名称 | 版本 | 说明 | 文件 |
 |---|---|---|---|---|
-| `baozimh` | 包子漫画 | `1.0.1` | 搜索、分类、首页推荐、完整目录、章节图片；镜像自动切换 | [sources/baozimh.js](sources/baozimh.js) |
+| `baozimh` | 包子漫画 | `1.0.2` | 搜索、分类、首页推荐、完整目录、章节图片；可用线路自动切换、访问验证、长章分页合并 | [sources/baozimh.js](sources/baozimh.js) |
 | `comemh8` | 来漫画 | `1.0.0` | 搜索、首页推荐、最新更新、排行榜、12 个题材与 A–Z 索引、完整目录、章节图片；图床失败自动切换（需 VeneraNext 1.20.0+） | [sources/comemh8.js](sources/comemh8.js) |
 | `godamh` | GoDa漫画 | `1.0.0` | 搜索、分类、热门标签、最新/热门榜单、完整目录、章节图片、账号收藏；入口自动切换 | [sources/godamh.js](sources/godamh.js) |
 | `jm` | 禁漫天堂 | `1.0.0` | 搜索、探索、分类、排行榜、完整目录、章节图片、账号收藏、评论、签到；线路与图片分流自动兜底（需 VeneraNext 1.20.0+） | [sources/jm.js](sources/jm.js) |
@@ -58,7 +58,8 @@ vomic漫源的接口、登录阅读限制、章节读取与验证范围见 [docs
 ├─ catalog-meta.json        index.json 中 description 的文案（按 key）
 ├─ tools/
 │  ├─ sync-index.mjs        扫描 sources/*.js 的元数据并生成 index.json
-│  └─ check.mjs             入口检查：元数据 + 索引同步 + JS 语法
+│  ├─ check.mjs             入口检查：元数据 + 索引同步 + JS 语法
+│  └─ test-baozimh.mjs      包子源的离线回归：跨站验证、分页、去重与错误处理
 ├─ docs/
 │  ├─ ADDING_A_SOURCE.md    新增/更新漫画源的步骤和约定
 │  ├─ baozimh.md            包子漫画源的历史问题、排障和维护记录
@@ -81,7 +82,8 @@ vomic漫源的接口、登录阅读限制、章节读取与验证范围见 [docs
 
 ```bash
 npm run build:index   # 改了版本/新增源后，重新生成 index.json
-npm run check         # 提交前检查：元数据、索引同步、node --check 语法
+npm test              # 包子源离线回归：PoW、跨站验证、分页合并与异常分页
+npm run check         # 提交前检查：元数据、索引同步、JS 语法和离线回归
 ```
 
 新增一个源或发布更新版本的完整步骤见 [docs/ADDING_A_SOURCE.md](docs/ADDING_A_SOURCE.md)。

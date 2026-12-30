@@ -1,22 +1,41 @@
 // 包子漫画（baozimh.com）VeneraNext 漫画源
-// 站点会跳转到 cn.bzmgcn.com 等域名。部分网络（包括 VeneraNext 的 rhttp 客户端）
-// 会被 cn.bzmgcn.com 在 TLS 握手阶段重置连接，所以默认使用可访问的镜像域名，
-// 并在某个域名连接失败时自动切换到下一个镜像。
-// 镜像若出现 gatekeeper 验证，脚本会自动完成验证。
+// www.baozimh.com 当前会跳转到 cn.bzmgcn.com；不同网络的可用入口不同，
+// 所以网页请求按可用线路依次尝试。正文由独立的 cn.dzmanga.com 等阅读站提供，
+// 两个站点都启用了 gatekeeper 验证，脚本会自动完成验证。
 
 const BZ_BASES = [
-    "https://cn.webmota.com",
-    "https://cn.kukuc.co",
-    "https://cn.twmanga.com",
-    "https://cn.dinnerku.com",
-    "https://cn.bzmgcn.com",
-    "https://cn.baozimhcn.com"
+    "https://cn.baozimhcn.com",
+    "https://www.baozimh.com",
+    "https://cn.dzmanga.com",
+    "https://cn.cnbzmg.com"
+];
+const BZ_READ_BASES = [
+    "https://cn.dzmanga.com",
+    "https://cn.cnbzmg.com"
 ];
 let bzBaseIndex = 0;
+let bzReadBaseIndex = 0;
 const BZ_COVER_SITE = "https://static-tw.baozimh.com";
 
 function bzCurrentBase() {
     return BZ_BASES[bzBaseIndex] || BZ_BASES[0];
+}
+
+function bzCurrentReadBase() {
+    return BZ_READ_BASES[bzReadBaseIndex] || BZ_READ_BASES[0];
+}
+
+// Network.get 会自动跟随 302，但响应里没有最终地址。主站别名跳转后若出现验证，
+// 需要直接对跳转目标完成验证，Clearance Cookie 才会在重试时发给正确的域名。
+const BZ_REDIRECT_TARGETS = {
+    "https://www.baozimh.com": ["https://cn.bzmgcn.com", "https://www.baozimh.com"],
+    "https://www.baozimhcn.com": ["https://cn.baozimhcn.com", "https://www.baozimhcn.com"],
+    "https://www.dzmanga.com": ["https://cn.dzmanga.com", "https://www.dzmanga.com"]
+};
+
+function bzGatekeeperOrigins(url) {
+    const origin = bzOrigin(url).toLowerCase();
+    return BZ_REDIRECT_TARGETS[origin] || [origin];
 }
 
 // 站点验证 Cookie 与浏览器特征绑定，所有网页请求使用同一个 UA。
@@ -251,6 +270,7 @@ async function bzPassGatekeeper(challenge, pageUrl) {
 // 从单个完整 URL 获取网页 HTML。遇到 gatekeeper 验证页时自动求解并重试。
 async function bzFetchFromUrl(url) {
     let lastStatus = 0;
+    let lastError = null;
     for (let attempt = 0; attempt < 4; attempt++) {
         const response = await Network.get(url, BZ_PAGE_HEADERS);
         const body = typeof response.body === "string" ? response.body : "";
@@ -258,7 +278,17 @@ async function bzFetchFromUrl(url) {
 
         const challenge = bzParseChallengePage(body);
         if (challenge) {
-            await bzPassGatekeeper(challenge, url);
+            let passed = false;
+            for (const origin of bzGatekeeperOrigins(url)) {
+                try {
+                    await bzPassGatekeeper(challenge, origin + "/");
+                    passed = true;
+                    break;
+                } catch (e) {
+                    lastError = e;
+                }
+            }
+            if (!passed) throw lastError || new Error("包子漫画访问验证未通过");
             continue;
         }
 
@@ -266,11 +296,21 @@ async function bzFetchFromUrl(url) {
 
         const challengePath = bzParseChallengeJson(body);
         if (response.status === 403 && challengePath) {
-            const challengeUrl = bzAbsoluteUrl(url, challengePath);
-            const challengeResponse = await Network.get(challengeUrl, BZ_PAGE_HEADERS);
-            const config = bzParseChallengePage(challengeResponse.body);
-            if (!config) throw new Error("包子漫画访问验证页解析失败（HTTP " + challengeResponse.status + "）");
-            await bzPassGatekeeper(config, challengeUrl);
+            let passed = false;
+            for (const origin of bzGatekeeperOrigins(url)) {
+                try {
+                    const challengeUrl = bzAbsoluteUrl(origin + "/", challengePath);
+                    const challengeResponse = await Network.get(challengeUrl, BZ_PAGE_HEADERS);
+                    const config = bzParseChallengePage(challengeResponse.body);
+                    if (!config) throw new Error("包子漫画访问验证页解析失败（HTTP " + challengeResponse.status + "）");
+                    await bzPassGatekeeper(config, challengeUrl);
+                    passed = true;
+                    break;
+                } catch (e) {
+                    lastError = e;
+                }
+            }
+            if (!passed) throw lastError || new Error("包子漫画访问验证未通过");
             continue;
         }
 
@@ -428,26 +468,147 @@ function bzParseDetailPage(html, id) {
     }
 }
 
-function bzParseChapterImages(html, comicId) {
+// 解析单页正文。当前网页用 amp-img；保留普通 img 以兼容后续改版。
+function bzParseChapterPage(html) {
     const doc = new HtmlDocument(html);
     try {
-        const nodes = doc.querySelectorAll("amp-img.comic-contain__item");
+        const nodes = doc.querySelectorAll(".comic-contain .comic-contain__item");
         const images = [];
         for (const node of nodes) {
-            let src = node.attributes["src"] || node.attributes["data-src"] || "";
+            let src = node.attributes["data-src"] || node.attributes["src"] || "";
             src = String(src).trim();
+            if (src.indexOf("//") === 0) src = "https:" + src;
             if (!src || images.indexOf(src) >= 0) continue;
             images.push(src);
         }
-        if (images.length === 1 && images[0].indexOf("/scomic/" + comicId + "/") < 0) {
-            // 网页端对 APP 专享章节只返回一张“请在 APP 内阅读”的占位图。
-            throw new Error("该章节仅限包子漫画 APP 内阅读，网页端暂不提供正文");
+
+        // 长章节每页最多 50 张，底部和正文下方都可能有“下一页”入口。
+        // 下一话的文案是“下一话”，不能把它当作同章分页。
+        const nextLinks = [];
+        for (const link of doc.querySelectorAll("a")) {
+            const text = bzClean(link.text);
+            if (!/^(?:点击进入|點擊進入)?(?:下一页|下一頁|下页|下頁)$/.test(text)) continue;
+            const href = link.attributes["href"] || "";
+            if (href && nextLinks.indexOf(href) < 0) nextLinks.push(href);
         }
-        if (images.length === 0) throw new Error("包子漫画：没有找到章节图片，可能需要重新验证或章节已下架");
-        return images;
+
+        const titleEl = doc.querySelector("title");
+        return {
+            images: images,
+            nextLinks: nextLinks,
+            title: titleEl ? bzClean(titleEl.text) : ""
+        };
     } finally {
         doc.dispose();
     }
+}
+
+// 从正文页地址中读取作品、章节和分页号。
+// 0_12.html 是第 1 页，0_12_2.html 是第 2 页。
+function bzChapterRef(url) {
+    const plain = String(url || "").split("#")[0].split("?")[0];
+    const match = /\/comic\/chapter\/([^\/]+)\/(\d+)_(\d+)(?:_(\d+))?\.html$/i.exec(plain);
+    if (!match) return null;
+    return {
+        comic: match[1],
+        section: parseInt(match[2], 10),
+        chapter: parseInt(match[3], 10),
+        page: match[4] ? parseInt(match[4], 10) : 1
+    };
+}
+
+// 从阅读站入口读取完整章节。按页面提供的“下一页”继续，合并并去重所有正文图片；
+// 分页缺失、跨章或中途出现空页时明确报错，不把半章当作完整章节返回。
+async function bzReadChapter(comicId, section, chapter, base) {
+    const startUrl = base + "/comic/chapter/" + encodeURIComponent(comicId) + "/" + section + "_" + chapter + ".html";
+    const visited = {};
+    const seenImages = {};
+    const images = [];
+    let current = startUrl;
+    let page = 1;
+    let totalPages = null;
+    let identity = null;
+
+    while (true) {
+        if (page > 200 || visited[current]) {
+            throw new Error("包子漫画：章节分页出现循环或超过安全上限");
+        }
+        visited[current] = true;
+
+        const html = await bzFetchFromUrl(current);
+        const parsed = bzParseChapterPage(html);
+        const ref = bzChapterRef(current);
+        if (ref) {
+            if (ref.section !== section || ref.chapter !== chapter || ref.page !== page) {
+                throw new Error("包子漫画：返回的阅读页与所选章节或页码不一致");
+            }
+            // 服务端可能把旧作品 ID 跳到带后缀的规范 ID；从第 2 页开始固定校验。
+            if (page > 1) {
+                if (identity === null) identity = ref.comic;
+                else if (identity !== ref.comic) throw new Error("包子漫画：章节分页跨作品");
+            }
+        }
+
+        const counter = /[（(]\s*(\d+)\s*\/\s*(\d+)\s*[)）]/.exec(parsed.title);
+        if (counter) {
+            const shownPage = parseInt(counter[1], 10);
+            const count = parseInt(counter[2], 10);
+            if (shownPage !== page || count < page || count > 200 || (totalPages !== null && totalPages !== count)) {
+                throw new Error("包子漫画：章节分页总数异常或正在变化，请重新打开章节");
+            }
+            totalPages = count;
+        }
+
+        let added = 0;
+        for (const image of parsed.images) {
+            if (seenImages[image]) continue;
+            seenImages[image] = true;
+            images.push(image);
+            added++;
+        }
+        if (added === 0) {
+            if (images.length === 0) {
+                throw new Error("包子漫画：没有找到章节图片，可能需要重新验证或章节已下架");
+            }
+            throw new Error("包子漫画：章节分页没有返回新图片，请重新打开章节");
+        }
+
+        let next = null;
+        for (const rawHref of parsed.nextLinks) {
+            const candidate = bzAbsoluteUrl(current, rawHref);
+            const nextRef = bzChapterRef(candidate);
+            if (!nextRef) {
+                throw new Error("包子漫画：章节的下一页地址格式异常");
+            }
+            if (nextRef.section !== section || nextRef.chapter !== chapter) {
+                // 页面个别位置会把下一话也标成“下一页”，不能跟随它串到下一话。
+                continue;
+            }
+            if (nextRef.page !== page + 1 ||
+                (totalPages !== null && nextRef.page > totalPages) ||
+                (identity && nextRef.comic !== identity)) {
+                throw new Error("包子漫画：章节的下一页跨章节、跨作品或页码不连续");
+            }
+            if (next && next !== candidate) {
+                throw new Error("包子漫画：页面出现了冲突的下一页地址");
+            }
+            next = candidate;
+        }
+
+        if (totalPages !== null && (page < totalPages) !== !!next) {
+            throw new Error("包子漫画：章节分页不完整，请稍后重新打开");
+        }
+        if (!next) break;
+        current = next;
+        page++;
+    }
+
+    if (images.length === 1 && images[0].indexOf("/scomic/" + comicId + "/") < 0) {
+        // 网页端对 APP 专享章节只返回一张其他作品的“请在 APP 内阅读”占位图。
+        throw new Error("该章节仅限包子漫画 APP 内阅读，网页端暂不提供正文");
+    }
+    if (images.length === 0) throw new Error("包子漫画：没有找到章节图片，可能需要重新验证或章节已下架");
+    return images;
 }
 
 function bzParseHomeSections(html) {
@@ -501,7 +662,7 @@ function bzPagerMaxPage(html, current) {
 class BaoziMhSource extends ComicSource {
     name = "包子漫画";
     key = "baozimh";
-    version = "1.0.1";
+    version = "1.0.2";
     minAppVersion = "1.16.0";
     url = "";
 
@@ -607,9 +768,24 @@ class BaoziMhSource extends ComicSource {
                 sectionSlot = match[1];
                 chapterSlot = match[2];
             }
-            const path = "/comic/chapter/" + encodeURIComponent(comicId) + "/" + sectionSlot + "_" + chapterSlot + ".html";
-            const html = await bzFetchHtml(path);
-            return { images: bzParseChapterImages(html, comicId) };
+            let lastError = null;
+            const startIndex = bzReadBaseIndex;
+            for (let offset = 0; offset < BZ_READ_BASES.length; offset++) {
+                const index = (startIndex + offset) % BZ_READ_BASES.length;
+                try {
+                    const images = await bzReadChapter(
+                        comicId,
+                        parseInt(sectionSlot, 10),
+                        parseInt(chapterSlot, 10),
+                        BZ_READ_BASES[index]
+                    );
+                    bzReadBaseIndex = index;
+                    return { images: images };
+                } catch (e) {
+                    lastError = e;
+                }
+            }
+            throw lastError || new Error("包子漫画：所有阅读线路都无法连接");
         },
 
         onThumbnailLoad: url => {
@@ -618,8 +794,9 @@ class BaoziMhSource extends ComicSource {
                 "Referer": bzCurrentBase() + "/"
             };
             const alternate = url.indexOf("static-tw.baozimh.com") >= 0
-                ? url.replace("static-tw.baozimh.com", "static-tw.bzmgcn.com")
-                : url.replace("static-tw.bzmgcn.com", "static-tw.baozimh.com");
+                ? url.replace("static-tw.baozimh.com", "static-tw.baozimhcn.com")
+                : url.replace("static-tw.baozimhcn.com", "static-tw.baozimh.com")
+                    .replace("static-tw.bzmgcn.com", "static-tw.baozimh.com");
             return {
                 url: url,
                 headers: headers,
@@ -631,11 +808,11 @@ class BaoziMhSource extends ComicSource {
         },
 
         onImageLoad: (imageKey, comicId, epId) => {
-            let referer = bzCurrentBase() + "/";
+            let referer = bzCurrentReadBase() + "/";
             if (epId != null) {
                 const match = /^(\d+)_(\d+)$/.exec(String(epId));
                 if (match) {
-                    referer = bzCurrentBase() + "/comic/chapter/" + encodeURIComponent(comicId) + "/" + match[1] + "_" + match[2] + ".html";
+                    referer = bzCurrentReadBase() + "/comic/chapter/" + encodeURIComponent(comicId) + "/" + match[1] + "_" + match[2] + ".html";
                 }
             }
             return {

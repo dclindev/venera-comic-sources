@@ -14,5 +14,5 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "24"
-      - name: Check metadata, index.json and syntax
+      - name: Check metadata, index.json, syntax and regression tests
         run: npm run check

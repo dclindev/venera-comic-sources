@@ -18,6 +18,12 @@ https://raw.githubusercontent.com/dclindev/venera-comic-sources/main/index.json
 https://cdn.jsdelivr.net/gh/dclindev/venera-comic-sources@main/index.json
 ```
 
+**GitHub Pages 地址**
+
+```text
+https://dclindev.github.io/venera-comic-sources/index.json
+```
+
 应用会按 `index.json` 下载 `fileName` 对应的脚本。源内 `url` 留空，统一由本仓库的索引分发和更新。
 
 ## 当前收录
